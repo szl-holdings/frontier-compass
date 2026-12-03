@@ -15,3 +15,6 @@ dist/
 # Compass run outputs: the CLI default (--out szl-compass-out) and the --out used in CI and tools/compass/README.md
 szl-compass-out/
 compass-out/
+
+# AxiomMath watch run outputs: the CLI default (--out axiom-watch-out) and the --out used in CI
+axiom-watch-out/

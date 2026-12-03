@@ -42,3 +42,26 @@ fail-closed on search errors), capped (`--issue-cap`, max 50), excludes web/DNS 
 `--issues-include-security`, neutralises @-mentions, and appends one receipt line per write. CI never files.
 
 Every result is `UNSIGNED_HONEST`: a hash-chained receipt root over the findings, not a signature.
+
+## AxiomMath watch (read-only)
+
+`axiom_watch.py` is the nightly watch of the public AxiomMath Lean repositories that the 2026-11-15 AxiomMath audit
+asked for. It runs in `.github/workflows/axiom-watch.yml` (06:43 UTC, plus manual dispatch; `permissions:
+contents: read`; SHA-pinned actions) and writes `axiom_watch_report.json` plus `AXIOM_WATCH_POSTURE.md` (job summary).
+Stdlib only; GET requests to `api.github.com` and `codeload.github.com` only.
+
+| Check | What it measures |
+|---|---|
+| Drift | HEAD vs the pinned sha in `axiom_watch_pins.json`: commits ahead, changed `.lean` files (a proxy; statement changes are **not** measured), renamed/archived/private flags. A repo with a `null` pin is observed, not compared. |
+| Textual scan | `sorry`, `native_decide` and `axiom` declarations in `.lean` text (comments and strings stripped) at the pin and at HEAD, in memory, under `--max-scan-mib` (default 64). Over the cap is `SCAN_SKIPPED`, never silently truncated. A hit where the pins file records `claimed_zero` is a `REGRESSION` finding. |
+| Reproduction | `#print axioms` / Lean build at the pinned sha: `NOT_ATTEMPTED`. This watch is a drift signal, not a kernel check; cite Axiom's results as "Axiom's claim, kernel-verified, pending human review". |
+
+```bash
+python -X utf8 tools/compass/axiom_watch.py --out axiom-watch-out --fail-on none
+python -m pytest -q tools/compass/test_axiom_watch.py
+szl-axiom-watch --pins tools/compass/axiom_watch_pins.json   # after `pip install -e .`
+```
+
+Pins (`tools/compass/axiom_watch_pins.json`): only `AxiomMath/<name>` repos and full 40-hex shas are accepted. Setting
+or moving a pin is a founder decision. `--fail-on drift|regression` makes the job exit 1 at that severity; the
+default is report-only. There are no writes of any kind: no issues, PRs, comments, pushes or Hub changes.

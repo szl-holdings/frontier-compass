@@ -14,4 +14,6 @@
 <!-- /szl:header -->
 Read-only nightly observer: claims, Lean reproduction, links, posture (moved from .github#776)
 
+Also ships a read-only nightly AxiomMath watch (`tools/compass/axiom_watch.py`, workflow `.github/workflows/axiom-watch.yml`): HEAD vs pinned commits of the public AxiomMath Lean repositories plus a textual `sorry` / `native_decide` / `axiom` scan. It never builds Lean and publishes nothing; see `tools/compass/README.md`.
+
 Estate on Hugging Face: models, datasets and Spaces are published under the [SZLHOLDINGS](https://huggingface.co/SZLHOLDINGS) org.

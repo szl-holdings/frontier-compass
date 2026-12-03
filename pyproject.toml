@@ -1,5 +1,6 @@
-# Packages the Frontier Compass CLI (tools/compass/szl_frontier_compass.py, stdlib only) as one module plus the
-# `szl-frontier-compass` command; `pip install -e '.[test]'` also installs pytest for the full suite.
+# Packages the Frontier Compass CLI (tools/compass/szl_frontier_compass.py) and the read-only AxiomMath watch
+# (tools/compass/axiom_watch.py), both stdlib only, as two modules plus the `szl-frontier-compass` and
+# `szl-axiom-watch` commands; `pip install -e '.[test]'` also installs pytest for the full suite.
 # This repository is private and has no tags or releases: 0.1.0 is the unreleased development version, and
 # "Private :: Do Not Upload" makes PyPI reject an accidental upload. The compass reports its own payload id
 # (VERSION in the module), which this number does not replace.
@@ -32,6 +33,7 @@ test = ["pytest>=9.0.3"]
 
 [project.scripts]
 szl-frontier-compass = "szl_frontier_compass:main"
+szl-axiom-watch = "axiom_watch:main"
 
 [project.urls]
 Homepage = "https://a-11-oy.com"
@@ -40,7 +42,7 @@ Issues = "https://github.com/szl-holdings/frontier-compass/issues"
 
 [tool.setuptools]
 package-dir = { "" = "tools/compass" }
-py-modules = ["szl_frontier_compass"]
+py-modules = ["szl_frontier_compass", "axiom_watch"]
 
 [tool.pytest.ini_options]
 minversion = "9.0.3"

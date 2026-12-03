@@ -1,0 +1,27 @@
+{
+  "schema": "szl.axiom-watch-pins/v1",
+  "note": "Pins for the read-only AxiomMath watch. Setting or moving a pin is a founder decision; a null pin means HEAD is observed but not compared. claimed_zero lists keywords the upstream README claims are absent: a textual-scan hit is reported as a finding, never as a verdict.",
+  "repos": [
+    {
+      "repo": "AxiomMath/Weil",
+      "pinned_sha": "27cdb2049be62ee2911429b47f54774078450e32",
+      "pin_source": "Vibe export 2026-11-15 audit named 27cdb20; full sha resolved from the public GitHub API on 2026-12-03 (commit 'One library: WeilFrontier renamed to Weil').",
+      "scan": true,
+      "claimed_zero": ["sorry", "native_decide", "axiom"]
+    },
+    {
+      "repo": "AxiomMath/Stacks",
+      "pinned_sha": null,
+      "pin_source": "No pinned sha in the evidence; HEAD is observed only. The repo is about 380 MiB, so the textual scan is skipped by the default cap.",
+      "scan": true,
+      "claimed_zero": []
+    },
+    {
+      "repo": "AxiomMath/axiom-lean-engine",
+      "pinned_sha": null,
+      "pin_source": "No pinned sha in the evidence; HEAD is observed only.",
+      "scan": true,
+      "claimed_zero": []
+    }
+  ]
+}

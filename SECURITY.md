@@ -44,14 +44,18 @@ In scope (what this repository contains):
   raw.githubusercontent.com: `lean_numbers.json`, the `lutar-lean` sources at the locked commit and at main, the
   a11oy landing page and the org profile README; from huggingface.co: model, dataset and Space README cards), and
   DNS-over-HTTPS answers (cloudflare-dns.com, dns.google).
+- `tools/compass/axiom_watch.py`, a stdlib-only, GET-only watch of the public AxiomMath repositories (the repos and
+  pinned commits are listed in `tools/compass/axiom_watch_pins.json`; only `AxiomMath/<name>` entries are accepted). It
+  reads the GitHub API and codeload tarballs, scans `.lean` text in memory under explicit size caps (nothing is
+  extracted to disk) and writes a report artifact. It never builds Lean, files issues, comments, pushes or publishes.
 - Token handling. `GITHUB_TOKEN` / `GH_TOKEN` and `HF_TOKEN` are read from the environment and added to
   api.github.com and huggingface.co `/api/` requests. Token-shaped strings are redacted from fetch errors, findings,
   receipts and issue bodies.
 - The opt-in write paths. `--file-issues` refuses to run without `SZL_COMPASS_CONFIRM=FILE_WORK_ORDERS` and a token,
   files at most 50 issues and neutralises @-mentions. `--receipts` appends to a local receipt file.
-- `.github/workflows/`. Both workflows set top-level `permissions: contents: read`. Only the CodeQL job adds
-  `security-events: write`, to upload its results. The compass workflow checks out with
-  `persist-credentials: false`. Also in scope: the hash-locked test dependencies
+- `.github/workflows/`. All three workflows set top-level `permissions: contents: read`. Only the CodeQL job adds
+  `security-events: write`, to upload its results. The compass and AxiomMath-watch workflows check out with
+  `persist-credentials: false`; the watch sends `GITHUB_TOKEN` to api.github.com only. Also in scope: the hash-locked test dependencies
   (`requirements/frontier-observer-tests.lock`, installed with `--require-hashes`).
 
 Out of scope:
