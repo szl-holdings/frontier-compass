@@ -1,0 +1,87 @@
+name: AxiomMath watch (nightly, read-only)
+
+# Read-only watch of the public AxiomMath Lean repositories (AxiomMath/Weil, AxiomMath/Stacks,
+# AxiomMath/axiom-lean-engine) against the pins in tools/compass/axiom_watch_pins.json
+# (tools/compass/axiom_watch.py, stdlib only):
+#   * HEAD vs pinned sha: commits ahead and changed .lean files (a proxy; statement changes are NOT measured);
+#   * TEXTUAL scan of the .lean sources for sorry / native_decide / axiom declarations, within explicit
+#     size caps (a repo over the cap is reported as SCAN_SKIPPED, never silently truncated);
+#   * Lean build reproduction (#print axioms) is NOT attempted.
+#
+# READ-ONLY. GET requests to api.github.com and codeload.github.com only. No issues, PRs, comments, pushes,
+# releases or Hub writes; the report is a workflow artifact and the posture note lands in the job summary.
+# The job never fails on upstream movement unless a dispatcher asks (fail_on), so a busy upstream does not
+# turn the nightly red.
+
+on:
+  schedule:
+    - cron: "43 6 * * *"
+  workflow_dispatch:
+    inputs:
+      fail_on:
+        description: "Fail at or above this finding severity"
+        type: choice
+        options: ["none", "drift", "regression"]
+        default: "none"
+  pull_request:
+    paths:
+      - "tools/compass/axiom_watch.py"
+      - "tools/compass/axiom_watch_pins.json"
+      - "tools/compass/test_axiom_watch.py"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".gitignore"
+      - "requirements/frontier-observer-tests.lock"
+      - ".github/workflows/axiom-watch.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axiom-watch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests (offline, hash-locked pytest)
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: \
+            --disable-pip-version-check --no-cache-dir -r requirements/frontier-observer-tests.lock
+          python -m pytest -q -p no:cacheprovider tools/compass/test_axiom_watch.py
+
+      - name: AxiomMath watch (public view)
+        if: github.event_name != 'pull_request'
+        env:
+          # Built-in token: rate limit only, sent to api.github.com and nowhere else.
+          GITHUB_TOKEN: ${{ github.token }}
+          FAIL_ON: ${{ inputs.fail_on || 'none' }}
+        run: |
+          python -X utf8 tools/compass/axiom_watch.py \
+            --out axiom-watch-out --max-scan-mib 64 --fail-on "$FAIL_ON"
+
+      - name: Posture note to job summary
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          if [ -f axiom-watch-out/AXIOM_WATCH_POSTURE.md ]; then cat axiom-watch-out/AXIOM_WATCH_POSTURE.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload report
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: axiom-watch-${{ github.run_id }}
+          path: axiom-watch-out/
+          retention-days: 30
+          if-no-files-found: warn
