@@ -25,7 +25,7 @@ import shlex
 import subprocess
 import sys
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import pytest
 
@@ -57,6 +57,10 @@ def _tracked():
 def _test_modules():
     patterns = PYPROJECT["tool"]["pytest"]["ini_options"].get("python_files", ["test_*.py", "*_test.py"])
     return sorted(f for f in _tracked() if any(fnmatch.fnmatchcase(Path(f).name, p) for p in patterns))
+
+
+def _repo_relative(path, root):
+    return path.relative_to(root).as_posix()
 
 
 def _covers(target, path):
@@ -154,11 +158,29 @@ def test_ci_and_plain_pytest_run_every_test_module():
     assert [m for m in modules if not any(_covers(t, m) for t in testpaths)] == [], "add it to pytest testpaths"
 
 
+@pytest.mark.parametrize("path_type, root_name", [
+    (PureWindowsPath, "C:/checkout"),
+    (PurePosixPath, "/checkout"),
+])
+def test_repo_relative_paths_match_git_and_workflow_filters(path_type, root_name):
+    root = path_type(root_name)
+    tool = root / "tools" / "compass" / "axiom_watch.py"
+    pins = root / "tools" / "compass" / "axiom_watch_pins.json"
+    actual = _repo_relative(tool, root)
+    assert actual == "tools/compass/axiom_watch.py"
+    assert fnmatch.fnmatchcase(actual, "tools/compass/**")
+    assert _repo_relative(pins, root) in ["tools/compass/axiom_watch_pins.json"]
+    assert not fnmatch.fnmatchcase(_repo_relative(root / "other" / "axiom_watch.py", root), "tools/compass/**")
+    assert not fnmatch.fnmatchcase(
+        _repo_relative(root / "tools" / "compass" / "AXIOM_watch.py", root), "tools/compass/axiom_watch.py"
+    )
+
+
 def test_pull_requests_that_touch_tested_files_trigger_ci():
     block = re.search(r"\n  pull_request:\n    paths:\n((?:      - .*\n)+)", WORKFLOW)
     assert block, "pull_request paths filter not found"
     patterns = re.findall(r'- "([^"]+)"', block.group(1))
-    watched = [*_test_modules(), str(TOOL.relative_to(ROOT)), "pyproject.toml", ".gitignore",
+    watched = [*_test_modules(), _repo_relative(TOOL, ROOT), "pyproject.toml", ".gitignore",
                "requirements/frontier-observer-tests.lock", ".github/workflows/frontier-compass.yml"]
     assert [f for f in watched if not any(fnmatch.fnmatchcase(f, p) for p in patterns)] == []
 
@@ -242,12 +264,12 @@ def test_axiom_workflow_runs_its_tests_and_pull_requests_that_touch_it_trigger_i
     block = re.search(r"\n  pull_request:\n    paths:\n((?:      - .*\n)+)", WATCH_WORKFLOW)
     assert block, "pull_request paths filter not found"
     patterns = re.findall(r'- "([^"]+)"', block.group(1))
-    watched = [str(WATCH.relative_to(ROOT)), str(WATCH_PINS.relative_to(ROOT)), "tools/compass/test_axiom_watch.py",
+    watched = [_repo_relative(WATCH, ROOT), _repo_relative(WATCH_PINS, ROOT), "tools/compass/test_axiom_watch.py",
                "tests/test_repo_contract.py", "pyproject.toml", ".gitignore",
                "requirements/frontier-observer-tests.lock", ".github/workflows/axiom-watch.yml"]
     assert [f for f in watched if not any(fnmatch.fnmatchcase(f, p) for p in patterns)] == []
     assert "tools/compass/test_axiom_watch.py" in _test_modules()
-    assert str(WATCH_PINS.relative_to(ROOT)) in _tracked()
+    assert _repo_relative(WATCH_PINS, ROOT) in _tracked()
 
 
 def test_axiom_pins_file_is_read_by_the_cli_default_and_only_names_axiommath_repos():
