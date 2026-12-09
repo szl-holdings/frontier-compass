@@ -264,5 +264,8 @@ def test_docs_describe_the_axiom_watch_honestly():
     for doc in (readme, tools_readme):
         assert "axiom_watch" in doc and "axiom-watch.yml" in doc
     assert "NOT_ATTEMPTED" in tools_readme and "not a kernel check" in tools_readme
-    assert "axiom_watch.py" in security and "All three workflows" in security
-    assert len(WORKFLOWS) == 3, "update SECURITY.md when the workflow count changes"
+    assert "axiom_watch.py" in security and "All six workflows" in security
+    assert {w.name for w in WORKFLOWS} == {
+        "axiom-watch.yml", "codeql.yml", "frontier-compass.yml",
+        "gitleaks.yml", "sbom.yml", "trivy.yml",
+    }, "update SECURITY.md when the workflow inventory changes"
