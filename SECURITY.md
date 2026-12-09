@@ -53,7 +53,7 @@ In scope (what this repository contains):
   receipts and issue bodies.
 - The opt-in write paths. `--file-issues` refuses to run without `SZL_COMPASS_CONFIRM=FILE_WORK_ORDERS` and a token,
   files at most 50 issues and neutralises @-mentions. `--receipts` appends to a local receipt file.
-- `.github/workflows/`. All three workflows set top-level `permissions: contents: read`. Only the CodeQL job adds
+- `.github/workflows/`. All six workflows set top-level `permissions: contents: read`. Only the CodeQL job adds
   `security-events: write`, to upload its results. The compass and AxiomMath-watch workflows check out with
   `persist-credentials: false`; the watch sends `GITHUB_TOKEN` to api.github.com only. Also in scope: the hash-locked test dependencies
   (`requirements/frontier-observer-tests.lock`, installed with `--require-hashes`).
