@@ -182,6 +182,7 @@ def test_pull_requests_that_touch_tested_files_trigger_ci():
     patterns = re.findall(r'- "([^"]+)"', block.group(1))
     watched = [*_test_modules(), _repo_relative(TOOL, ROOT), "pyproject.toml", ".gitignore",
                "requirements/frontier-observer-tests.lock", ".github/workflows/frontier-compass.yml"]
+    watched += ["SECURITY.md", *[_repo_relative(w, ROOT) for w in WORKFLOWS]]
     assert [f for f in watched if not any(fnmatch.fnmatchcase(f, p) for p in patterns)] == []
 
 
@@ -250,9 +251,12 @@ def test_axiom_workflow_is_read_only_least_privilege_and_publishes_nothing():
 @pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda p: p.name)
 def test_every_workflow_pins_actions_to_full_shas_and_sets_top_level_permissions(workflow):
     text = workflow.read_text(encoding="utf-8")
-    assert re.search(r"(?m)^permissions:", text), "top-level permissions are required"
+    assert re.search(r"(?m)^permissions:\n  contents: read\n", text), "top-level contents read is required"
     unpinned = [u for u in re.findall(r"uses:\s*(\S+)", text) if not re.search(r"@[0-9a-f]{40}$", u)]
     assert unpinned == [], "pin every action to a full commit SHA"
+    if workflow.name == "release-sign.yml":
+        assert re.search(r"(?m)^    permissions:\n      contents: write\n      id-token: write\n", text)
+        assert "refs/tags/v*)" in text and "persist-credentials: false" in text
 
 
 def test_axiom_workflow_runs_its_tests_and_pull_requests_that_touch_it_trigger_it():
@@ -286,8 +290,8 @@ def test_docs_describe_the_axiom_watch_honestly():
     for doc in (readme, tools_readme):
         assert "axiom_watch" in doc and "axiom-watch.yml" in doc
     assert "NOT_ATTEMPTED" in tools_readme and "not a kernel check" in tools_readme
-    assert "axiom_watch.py" in security and "All six workflows" in security
+    assert "axiom_watch.py" in security and "All eight workflows" in security
     assert {w.name for w in WORKFLOWS} == {
         "axiom-watch.yml", "codeql.yml", "frontier-compass.yml",
-        "gitleaks.yml", "sbom.yml", "trivy.yml",
+        "gitleaks.yml", "sbom.yml", "trivy.yml", "release-sign.yml", "repo-hygiene.yml",
     }, "update SECURITY.md when the workflow inventory changes"
