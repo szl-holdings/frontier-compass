@@ -30,10 +30,12 @@ on:
     paths:
       - "tools/compass/**"
       - "tests/**"
+      - "scripts/**"
+      - "SECURITY.md"
       - "pyproject.toml"
       - ".gitignore"
       - "requirements/frontier-observer-tests.lock"
-      - ".github/workflows/frontier-compass.yml"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
@@ -61,7 +63,7 @@ jobs:
         run: |
           python -m pip install --require-hashes --only-binary=:all: \
             --disable-pip-version-check --no-cache-dir -r requirements/frontier-observer-tests.lock
-          python -m pytest -q -p no:cacheprovider tools/compass tests
+          python -m pytest -q -p no:cacheprovider tools/compass tests scripts
 
       - name: Compass (public view)
         if: github.event_name != 'pull_request'
