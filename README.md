@@ -17,3 +17,14 @@ Read-only nightly observer: claims, Lean reproduction, links, posture (moved fro
 Also ships a read-only nightly AxiomMath watch (`tools/compass/axiom_watch.py`, workflow `.github/workflows/axiom-watch.yml`): HEAD vs pinned commits of the public AxiomMath Lean repositories plus a textual `sorry` / `native_decide` / `axiom` scan. It never builds Lean and publishes nothing; see `tools/compass/README.md`.
 
 Estate on Hugging Face: models, datasets and Spaces are published under the [SZLHOLDINGS](https://huggingface.co/SZLHOLDINGS) org.
+
+## Scope and data boundary
+
+The repository is a read-only nightly observer for claims, Lean reproduction, links, and posture, and also ships a read-only nightly AxiomMath watch. Any non-clinical designation, patient-data or PHI restriction, or synthetic-only requirement is UNKNOWN because the excerpt does not state one.
+
+## What this is NOT
+
+- It is not write-capable: the observer and AxiomMath watch are described as read-only.
+- The AxiomMath watch never builds Lean.
+- The AxiomMath watch publishes nothing.
+- The AxiomMath watch compares HEAD with pinned commits and performs a textual `sorry` / `native_decide` / `axiom` scan; broader verification capabilities are UNKNOWN.
