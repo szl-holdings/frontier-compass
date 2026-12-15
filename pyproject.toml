@@ -46,4 +46,4 @@ py-modules = ["szl_frontier_compass", "axiom_watch"]
 
 [tool.pytest.ini_options]
 minversion = "9.0.3"
-testpaths = ["tools/compass", "tests"]
+testpaths = ["tools/compass", "tests", "scripts"]
