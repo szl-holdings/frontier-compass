@@ -293,5 +293,5 @@ def test_docs_describe_the_axiom_watch_honestly():
     assert "axiom_watch.py" in security and "All eight workflows" in security
     assert {w.name for w in WORKFLOWS} == {
         "axiom-watch.yml", "codeql.yml", "frontier-compass.yml",
-        "gitleaks.yml", "sbom.yml", "trivy.yml", "release-sign.yml", "repo-hygiene.yml",
+        "gitleaks.yml", "release-sign.yml", "repo-hygiene.yml", "sbom.yml", "trivy.yml",
     }, "update SECURITY.md when the workflow inventory changes"
