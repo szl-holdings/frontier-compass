@@ -31,10 +31,11 @@ on:
       - "tools/compass/**"
       - "tests/**"
       - "scripts/**"
+      - "SECURITY.md"
       - "pyproject.toml"
       - ".gitignore"
       - "requirements/frontier-observer-tests.lock"
-      - ".github/workflows/frontier-compass.yml"
+      - ".github/workflows/**"
 
 permissions:
   contents: read
